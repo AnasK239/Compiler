@@ -1,6 +1,13 @@
 package com.pm.compiler.lexer;
 
 import com.pm.compiler.token.TokenType;
+import java.util.Objects;
 
-/** A successful DFA match length must be greater than zero **/
-public record DfaMatch(TokenType type, int length) {}
+public record DfaMatch(TokenType type, int length) {
+    public DfaMatch {
+        Objects.requireNonNull(type, "type must not be null");
+        if (length <= 0) {
+            throw new IllegalArgumentException("A successful DFA match must consume at least one character.");
+        }
+    }
+}

@@ -8,7 +8,7 @@ public enum TokenType {
     LESSTHAN, EQUAL,
     PLUS, MINUS, MULT, DIV,
     OPENBRACKET, CLOSEDBRACKET,
-    SKIP, // For comments skipping
+    SKIP,   // Internal comment marker; not included in the returned token stream.
     NUMBER,
-    EOF // Internal marker do not write this to the output file
+    EOF     // Internal end-of-input marker; not written to output.
 }

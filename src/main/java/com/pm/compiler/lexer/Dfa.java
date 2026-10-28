@@ -3,8 +3,10 @@ package com.pm.compiler.lexer;
 import com.pm.compiler.token.TokenType;
 
 import java.util.Map;
+import java.util.Objects;
 
-public class Dfa {
+
+public final class Dfa {
     private static final Map<String, TokenType> KEYWORDS = Map.of(
             "if", TokenType.IF,
             "then", TokenType.THEN,
@@ -15,7 +17,16 @@ public class Dfa {
             "write", TokenType.WRITE
     );
 
+    private Dfa() { }
+
     public static DfaMatch scan(String source, int start) {
+        Objects.requireNonNull(source, "source must not be null");
+        if (start < 0 || start >= source.length()) {
+            throw new IllegalArgumentException("Start position is outside the source: " + start);
+        }
+        if (Character.isWhitespace(source.charAt(start))) {
+            throw new IllegalArgumentException("DFA scanning must start at a non-whitespace character.");
+        }
 
         int position = start;
         State state = State.START;
@@ -26,49 +37,41 @@ public class Dfa {
             char c = hasChar ? source.charAt(position) : '\0';
 
             switch (state) {
-                case START ->{
+                case START -> {
                     if (!hasChar) {
-                        return null;
-                    }
-                    else if (isDigit(c)) {
+                        throw new IllegalStateException("DFA reached end of source before matching a token.");
+                    } else if (isDigit(c)) {
                         state = State.INNUM;
                         position++;
-                    }
-                    else if (isLetter(c)) {
+                    } else if (isLetter(c)) {
                         state = State.INID;
                         position++;
-                    }
-                    else if (c == ':'){
+                    } else if (c == ':') {
                         state = State.INASSIGN;
                         position++;
-                    }
-                    else if (c == '{') {
+                    } else if (c == '{') {
                         state = State.INCOMMENT;
                         position++;
-                    } else if (Character.isWhitespace(c)) {
-                        position++;
-                    }
-                    else {
+                    } else {
                         tokenType = getSymbol(c);
                         if (tokenType == null) {
-                            throw new IllegalArgumentException("Unexpected character '" + c + "' at position " + position);
+                            throw new IllegalArgumentException(
+                                    "Unexpected character '" + c + "' at position " + position);
                         }
                         position++;
                         state = State.DONE;
                     }
                 }
-
                 case INNUM -> {
-                    if (isDigit(c)) {
+                    if (hasChar && isDigit(c)) {
                         position++;
                     } else {
                         tokenType = TokenType.NUMBER;
                         state = State.DONE;
                     }
                 }
-
                 case INID -> {
-                    if (isLetter(c)) {
+                    if (hasChar && isLetter(c)) {
                         position++;
                     } else {
                         String lexeme = source.substring(start, position);
@@ -76,33 +79,30 @@ public class Dfa {
                         state = State.DONE;
                     }
                 }
-
                 case INASSIGN -> {
-                    if (c == '=') {
+                    if (hasChar && c == '=') {
                         position++;
                         tokenType = TokenType.ASSIGN;
                         state = State.DONE;
                     } else {
-                        throw new IllegalArgumentException("Expected '=' at position " + (position - 1)); // or we can add error token to follow the DFA exactly.
+                        throw new IllegalArgumentException(
+                                "Expected '=' after ':' at position " + (position - 1));
                     }
                 }
-
-                case INCOMMENT-> {
+                case INCOMMENT -> {
                     if (!hasChar) {
-                        throw new IllegalArgumentException("Unterminated comment");
+                        throw new IllegalArgumentException("Unterminated comment: expected '}'.");
                     }
                     position++;
-
                     if (c == '}') {
                         state = State.DONE;
-                        tokenType = TokenType.SKIP; // Comments are skipped in the lexer
+                        tokenType = TokenType.SKIP;
                     }
                 }
                 case DONE -> {
                     return new DfaMatch(tokenType, position - start);
                 }
             }
-
         }
     }
 
@@ -128,5 +128,4 @@ public class Dfa {
             default -> null;
         };
     }
-
 }
