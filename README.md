@@ -1,5 +1,4 @@
-# Architecture
-<img width="1477" height="830" alt="image" src="https://github.com/user-attachments/assets/6134c2cb-a054-47cc-8ff3-2a7e3dd6fbf0" />
+# TINY Language Scanner
 
 A Java implementation of the Scanner Project. It reads a multiline source file written in the TINY language, recognizes lexical tokens with a combined deterministic finite automaton (DFA), and writes a token/type listing to a text file.
 
