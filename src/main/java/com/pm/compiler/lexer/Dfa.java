@@ -14,7 +14,8 @@ public final class Dfa {
             "repeat", TokenType.REPEAT,
             "until", TokenType.UNTIL,
             "read", TokenType.READ,
-            "write", TokenType.WRITE
+            "write", TokenType.WRITE,
+            "else", TokenType.ELSE
     );
 
     private Dfa() { }
@@ -75,7 +76,7 @@ public final class Dfa {
                         position++;
                     } else {
                         String lexeme = source.substring(start, position);
-                        tokenType = KEYWORDS.getOrDefault(lexeme, TokenType.IDENTIFIER);
+                        tokenType = KEYWORDS.getOrDefault(lexeme.toLowerCase(), TokenType.IDENTIFIER);
                         state = State.DONE;
                     }
                 }
