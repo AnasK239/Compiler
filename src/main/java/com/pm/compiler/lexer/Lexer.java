@@ -32,7 +32,7 @@ public final class Lexer {
             String lexeme = source.substring(position, position + result.length());
             position += result.length();
 
-            // The DFA consumes comments as SKIP matches; callers see only real language tokens.
+            // The DFA consumes comments as SKIP matches callers see only real language tokens.
             if (result.type() == TokenType.SKIP) {
                 continue;
             }
