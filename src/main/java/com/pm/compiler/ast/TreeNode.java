@@ -11,8 +11,7 @@ public class TreeNode {
     private List<TreeNode> children;
 
     public TreeNode(NodeType type) {
-        this.type = type;
-        this.value = "";
+        this(type, "");
     }
 
     public TreeNode(NodeType type, String value) {
